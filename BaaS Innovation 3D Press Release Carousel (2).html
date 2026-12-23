@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BaaS Innovation | 3D Geometric Press Release Carousel</title>
+  <!-- Tailwind CSS for responsive utility layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter (200, 300, 400, 500) + Noto Sans TC (200, 300, 400, 500) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;300;400;500&family=Noto+Sans+TC:wght@200;300;400;500&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      /* Exact Brand Color Palette */
+      --brand-blue: #116cb7;
+      --sky-cyan: #19adef;
+      --ice-blue: #c0dcea;
+      --surface-offwhite: #fafafa;
+      --neutral-gray: #c6c6c6;
+      --electric-blue: #006eff;
+      --bg-white: #ffffff;
+      --ink-readable: #1f2933;
+      --ink-muted: #52606d;
+
+      /* Non-Square Chamfered Octagonal Prism Clip Paths */
+      --chamfer: polygon(
+        22px 0%,
+        calc(100% - 38px) 0%,
+        100% 38px,
+        100% calc(100% - 22px),
+        calc(100% - 22px) 100%,
+        38px 100%,
+        0% calc(100% - 38px),
+        0% 22px
+      );
+      --chamfer-modal: polygon(
+        28px 0%,
+        calc(100% - 48px) 0%,
+        100% 48px,
+        100% calc(100% - 28px),
+        calc(100% - 28px) 100%,
+        48px 100%,
+        0% calc(100% - 48px),
+        0% 28px
+      );
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: var(--bg-white);
+      color: var(--ink-readable);
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-weight: 300;
+      user-select: none;
+    }
+
+    /* Crisp White Ambient Background with Pale Ice Blue Radial Accent */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 50% 42%, rgba(192, 220, 234, 0.34) 0%, rgba(250, 250, 250, 0.7) 42%, #ffffff 78%),
+        radial-gradient(circle at 15% 85%, rgba(25, 173, 239, 0.08) 0%, transparent 45%),
+        radial-gradient(circle at 85% 15%, rgba(17, 108, 183, 0.06) 0%, transparent 42%);
+    }
+
+    .ambient-grid {
+      position: fixed;
+      inset: -40%;
+      z-index: 0;
+      pointer-events: none;
+      background-image:
+        linear-gradient(to right, rgba(198, 198, 198, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(198, 198, 198, 0.28) 1px, transparent 1px);
+      background-size: 64px 64px;
+      transform: perspective(900px) rotateX(68deg) translateY(22%);
+      mask-image: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.65) 0%, transparent 66%);
+      -webkit-mask-image: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.65) 0%, transparent 66%);
+    }
+
+    /* Logo Hover Transition */
+    .brand-logo-link {
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+    .brand-logo-link:hover .logo-ring-stroke {
+      stroke: var(--electric-blue);
+    }
+    .brand-logo-link:hover .logo-b-stroke {
+      stroke: var(--sky-cyan);
+    }
+
+    /* 3D Stage & Perspective */
+    .scene-viewport {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      perspective: 1450px;
+      perspective-origin: 50% 48%;
+      overflow: hidden;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .scene-viewport:active {
+      cursor: grabbing;
+    }
+
+    .stage-tilt {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    .carousel-ring {
+      position: relative;
+      width: 0;
+      height: 0;
+      transform-style: preserve-3d;
+      will-change: transform;
+    }
+
+    /* Subtle architectural orbital ring under the cards */
+    .orbital-floor {
+      position: absolute;
+      width: 1120px;
+      height: 1120px;
+      left: -560px;
+      top: -560px;
+      border-radius: 50%;
+      border: 1px dashed rgba(198, 198, 198, 0.85);
+      transform: rotateX(90deg) translateZ(-215px);
+      pointer-events: none;
+    }
+
+    .orbital-floor::after {
+      content: '';
+      position: absolute;
+      inset: 72px;
+      border-radius: 50%;
+      border: 1px solid rgba(192, 220, 234, 0.85);
+    }
+
+    /* Chamfered Octagonal 3D Prism Card */
+    .prism-card {
+      --card-w: 312px;
+      --card-h: 372px;
+      --glare-x: 50%;
+      --glare-y: 35%;
+      position: absolute;
+      width: var(--card-w);
+      height: var(--card-h);
+      left: calc(var(--card-w) / -2);
+      top: calc(var(--card-h) / -2);
+      transform-style: preserve-3d;
+      cursor: pointer;
+      transition: filter 0.35s ease, opacity 0.35s ease;
+      filter: drop-shadow(0 16px 26px rgba(17, 108, 183, 0.08));
+    }
+
+    @media (max-width: 768px) {
+      .prism-card {
+        --card-w: 258px;
+        --card-h: 332px;
+      }
+    }
+
+    /* Physical back extrusion layers for crisp 3D prism thickness */
+    .prism-depth {
+      position: absolute;
+      inset: 0;
+      clip-path: var(--chamfer);
+      background: linear-gradient(145deg, var(--ice-blue), var(--neutral-gray));
+      transform: translateZ(-12px);
+      pointer-events: none;
+    }
+
+    .prism-depth-mid {
+      position: absolute;
+      inset: 0;
+      clip-path: var(--chamfer);
+      background: #e6f1f7;
+      transform: translateZ(-6px);
+      pointer-events: none;
+    }
+
+    /* Outer chamfered structural frame */
+    .prism-frame {
+      position: absolute;
+      inset: 0;
+      padding: 1.5px;
+      clip-path: var(--chamfer);
+      background: linear-gradient(
+        135deg,
+        var(--neutral-gray) 0%,
+        var(--ice-blue) 50%,
+        var(--neutral-gray) 100%
+      );
+      transition: background 0.35s ease;
+    }
+
+    .prism-card.is-active .prism-frame {
+      background: linear-gradient(
+        135deg,
+        var(--electric-blue) 0%,
+        var(--sky-cyan) 50%,
+        var(--brand-blue) 100%
+      );
+    }
+
+    .prism-card.is-active {
+      filter: drop-shadow(0 24px 38px rgba(17, 108, 183, 0.16));
+    }
+
+    /* Inner Off-White Card Surface */
+    .prism-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: var(--chamfer);
+      background: linear-gradient(168deg, #ffffff 0%, var(--surface-offwhite) 72%, #f1f6f9 100%);
+      padding: 26px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+    }
+
+    /* Cursor-reactive soft ice-blue / cyan specular sheen */
+    .prism-face::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(
+        260px circle at var(--glare-x) var(--glare-y),
+        rgba(25, 173, 239, 0.16) 0%,
+        rgba(192, 220, 234, 0.18) 38%,
+        transparent 72%
+      );
+      opacity: 0.9;
+    }
+
+    /* Inner geometric accent notch */
+    .prism-face::after {
+      content: '';
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 24px;
+      height: 24px;
+      border-top: 1.5px solid var(--sky-cyan);
+      border-right: 1.5px solid var(--sky-cyan);
+      opacity: 0.65;
+      pointer-events: none;
+    }
+
+    .chamfer-btn {
+      clip-path: polygon(
+        10px 0%,
+        100% 0%,
+        100% calc(100% - 10px),
+        calc(100% - 10px) 100%,
+        0% 100%,
+        0% 10px
+      );
+    }
+
+    .chamfer-pill {
+      clip-path: polygon(
+        8px 0%,
+        100% 0%,
+        100% calc(100% - 8px),
+        calc(100% - 8px) 100%,
+        0% 100%,
+        0% 8px
+      );
+    }
+
+    /* Geometric Language Toggle */
+    .lang-toggle-btn {
+      transition: all 0.22s ease;
+    }
+    .lang-toggle-btn.is-selected {
+      background-color: var(--brand-blue);
+      color: #ffffff;
+    }
+
+    /* Geometric Detail Modal Drawer */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease;
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-shell {
+      width: 100%;
+      max-width: 680px;
+      padding: 1.5px;
+      clip-path: var(--chamfer-modal);
+      background: linear-gradient(135deg, var(--electric-blue) 0%, var(--sky-cyan) 50%, var(--brand-blue) 100%);
+      filter: drop-shadow(0 28px 54px rgba(17, 108, 183, 0.16));
+      transform: translateY(18px) scale(0.96);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .modal-backdrop.is-open .modal-shell {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-inner {
+      clip-path: var(--chamfer-modal);
+      background: linear-gradient(165deg, #ffffff 0%, var(--surface-offwhite) 100%);
+      padding: 36px 38px;
+    }
+
+    @media (max-width: 640px) {
+      .modal-inner {
+        padding: 26px 22px;
+      }
+    }
+
+    /* Bottom Index Bar Indicator */
+    .index-dot {
+      transition: all 0.25s ease;
+      color: var(--ink-muted);
+    }
+
+    .index-dot:hover {
+      background-color: rgba(192, 220, 234, 0.45);
+      color: var(--brand-blue);
+    }
+
+    .index-dot.is-active {
+      background-color: var(--electric-blue);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(0, 110, 255, 0.28);
+    }
+
+    /* Clamp long titles gracefully on card face */
+    .line-clamp-3 {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .line-clamp-4 {
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="ambient-bg"></div>
+  <div class="ambient-grid"></div>
+
+  <!-- Top Header Bar -->
+  <header class="fixed top-0 left-0 right-0 z-30 flex items-center justify-end px-4 sm:px-8 py-4 sm:py-5 pointer-events-none">
+    <!-- Top-Right Controls: Language Toggle + Auto-Orbit + All News -->
+    <div class="flex items-center gap-2 sm:gap-2.5 pointer-events-auto">
+      <!-- EN / 繁體中文 Geometric Toggle -->
+      <div class="flex items-center bg-[#fafafa] border border-[#c0dcea] chamfer-btn p-0.5 shadow-[0_6px_16px_rgba(17,108,183,0.06)]">
+        <button
+          id="langEnBtn"
+          type="button"
+          class="lang-toggle-btn is-selected chamfer-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-light tracking-[0.1em] cursor-pointer"
+          aria-pressed="true"
+        >
+          EN
+        </button>
+        <button
+          id="langZhBtn"
+          type="button"
+          class="lang-toggle-btn chamfer-btn px-2.5 py-1.5 text-[10px] sm:text-[11px] font-light tracking-[0.04em] text-[#116cb7] cursor-pointer"
+          aria-pressed="false"
+        >
+          繁體中文
+        </button>
+      </div>
+
+      <!-- Auto-Orbit Toggle -->
+      <button
+        id="autoOrbitBtn"
+        type="button"
+        class="hidden md:flex chamfer-btn items-center gap-2 px-3 py-2 text-[11px] font-light tracking-[0.1em] uppercase bg-[#fafafa] border border-[#c0dcea] text-[#116cb7] hover:border-[#19adef] transition-colors cursor-pointer"
+        aria-pressed="true"
+      >
+        <span id="orbitStatusDot" class="w-1.5 h-1.5 rounded-full bg-[#006eff]"></span>
+        <span id="autoOrbitLabel">Auto-Orbit</span>
+      </button>
+
+      <!-- External Newsroom Link -->
+      <a
+        id="allNewsLink"
+        href="https://baasinnovation.com/the-latest-news-baas-innovation"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="hidden sm:inline-flex chamfer-btn items-center gap-1.5 px-3.5 py-2 text-[11px] font-light tracking-[0.1em] uppercase bg-[#116cb7] text-white hover:bg-[#006eff] transition-colors"
+      >
+        <span id="allNewsLabel">All News</span>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M7 17L17 7M7 7h10v10" />
+        </svg>
+      </a>
+    </div>
+  </header>
+
+  <!-- Left / Right Geometric Navigation Arrows -->
+  <button
+    id="prevBtn"
+    type="button"
+    aria-label="Previous press release"
+    class="fixed left-3 sm:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 chamfer-btn bg-[#fafafa]/95 border border-[#c6c6c6] text-[#116cb7] hover:border-[#006eff] hover:text-[#006eff] flex items-center justify-center transition-all cursor-pointer shadow-[0_8px_20px_rgba(17,108,183,0.08)]"
+  >
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M15 18l-6-6 6-6" />
+    </svg>
+  </button>
+
+  <button
+    id="nextBtn"
+    type="button"
+    aria-label="Next press release"
+    class="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 sm:w-12 sm:h-12 chamfer-btn bg-[#fafafa]/95 border border-[#c6c6c6] text-[#116cb7] hover:border-[#006eff] hover:text-[#006eff] flex items-center justify-center transition-all cursor-pointer shadow-[0_8px_20px_rgba(17,108,183,0.08)]"
+  >
+    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M9 18l6-6-6-6" />
+    </svg>
+  </button>
+
+  <!-- Main 3D Carousel Stage -->
+  <main id="sceneViewport" class="scene-viewport z-10">
+    <div id="stageTilt" class="stage-tilt">
+      <div id="carouselRing" class="carousel-ring">
+        <div class="orbital-floor"></div>
+        <!-- Geometric prism cards injected dynamically from PRESS_RELEASES -->
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom HUD: Minimal Index Bar (01–10) & Interaction Hint -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 flex flex-col items-center gap-2.5 px-4 pb-5 pt-2 pointer-events-none">
+    <div class="flex items-center gap-1 sm:gap-1.5 px-2.5 py-2 bg-[#fafafa]/92 border border-[#c6c6c6]/80 chamfer-btn backdrop-blur-md pointer-events-auto max-w-full overflow-x-auto shadow-[0_8px_24px_rgba(17,108,183,0.06)]">
+      <div id="indexBar" class="flex items-center gap-1 sm:gap-1.5">
+        <!-- 01–10 buttons injected by JS -->
+      </div>
+    </div>
+    <p id="hintText" class="text-[10px] sm:text-[11px] font-extralight tracking-[0.14em] uppercase text-[#52606d] text-center">
+      Move cursor to tilt · Drag or scroll to orbit · Click any prism for full summary
+    </p>
+  </footer>
+
+  <!-- Geometric Detail Modal Drawer -->
+  <div id="detailModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-shell">
+      <div class="modal-inner relative">
+        <button
+          id="closeModalBtn"
+          type="button"
+          aria-label="Close modal"
+          class="absolute top-6 right-6 w-9 h-9 chamfer-btn bg-[#fafafa] border border-[#c6c6c6] text-[#116cb7] hover:border-[#006eff] hover:text-[#006eff] flex items-center justify-center cursor-pointer transition-colors"
+        >
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+            <path d="M18 6L6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="flex flex-wrap items-center gap-2.5 mb-4 pr-10">
+          <span id="modalIndex" class="text-xs font-light tracking-[0.16em] text-[#006eff]">01</span>
+          <span id="modalTag" class="chamfer-pill px-2.5 py-1 text-[10px] font-normal tracking-[0.12em] uppercase bg-[#c0dcea]/35 border border-[#19adef]/50 text-[#116cb7]">
+            Partnership
+          </span>
+          <span id="modalDate" class="text-xs font-extralight text-[#52606d] tracking-wide">2026-11-20</span>
+        </div>
+
+        <h2 id="modalTitle" class="text-xl sm:text-[24px] font-extralight tracking-[-0.01em] text-[#116cb7] leading-snug mb-4">
+          Title
+        </h2>
+
+        <p id="modalExcerpt" class="text-sm sm:text-[15px] font-light text-[#1f2933] leading-relaxed mb-7">
+          Full summary goes here.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-5 border-t border-[#c0dcea]">
+          <a
+            id="modalSourceLink"
+            href="https://baasinnovation.com/the-latest-news-baas-innovation"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="chamfer-btn inline-flex items-center gap-2 px-5 py-2.5 text-xs font-light tracking-[0.1em] uppercase bg-[#006eff] text-white hover:bg-[#116cb7] transition-colors"
+          >
+            <span id="modalReadBtnLabel">Read Full Press Release</span>
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+              <path d="M7 17L17 7M7 7h10v10" />
+            </svg>
+          </a>
+
+          <button
+            id="modalDismissBtn"
+            type="button"
+            class="chamfer-btn px-4 py-2.5 text-xs font-light tracking-[0.1em] uppercase bg-[#fafafa] border border-[#c6c6c6] text-[#1f2933] hover:border-[#116cb7] hover:text-[#116cb7] transition-colors cursor-pointer"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const NEWSROOM_URLS = {
+      en: 'https://baasinnovation.com/the-latest-news-baas-innovation',
+      zh: 'https://baasinnovation.com/zh-press-releases-latest-news'
+    };
+
+    const UI_STRINGS = {
+      en: {
+        subtitle: 'Blockchain as a Service',
+        autoOrbit: 'Auto-Orbit',
+        allNews: 'All News',
+        hint: 'Move cursor to tilt · Drag or scroll to orbit · Click any prism for full summary',
+        inspect: 'Inspect',
+        sourceLabel: 'Official Press Release',
+        readFull: 'Read Full Press Release',
+        close: 'Close'
+      },
+      zh: {
+        subtitle: '博士旺創新 · 區塊鏈即服務',
+        autoOrbit: '自動旋轉',
+        allNews: '最新消息',
+        hint: '移動游標以傾斜視角 · 拖曳或滾動旋轉 · 點擊稜鏡卡片瀏覽完整摘要',
+        inspect: '查看摘要',
+        sourceLabel: '官方新聞稿',
+        readFull: '閱讀完整新聞稿',
+        close: '關閉'
+      }
+    };
+
+    /**
+     * VERIFIED TOP 10 PRESS RELEASES (EN & 繁體中文)
+     * Strictly enterprise/treasury positioning, zero mention of "crypto".
+     */
+    const PRESS_RELEASES = [
+      {
+        id: 1,
+        date: '2026-12-22',
+        tag: { en: 'Events', zh: '國際展會' },
+        url: {
+          en: 'https://baasinnovation.com/press-release-baas-innovation-joins-global-industry-leaders-at-fintech-taipei-2026',
+          zh: 'https://baasinnovation.com/press-release-baas-innovation-joins-global-industry-leaders-at-fintech-taipei-2026'
+        },
+        title: {
+          en: 'BaaS Innovation Joins Global Industry Leaders at FinTech Taipei 2026',
+          zh: '博士旺創新亮相 2026 台北金融科技展 與全球產業專家交流數位金融實務'
+        },
+        summary: {
+          en: 'BaaS Innovation, part of the ADATA group, participated in FinTech Taipei 2026 at Booth AP10, connecting with global financial institutions and industry experts while highlighting its enterprise wallets, PayFi, RWA, DID, and institutional cybersecurity architecture.',
+          zh: '威剛科技集團旗下企業博士旺創新參與 2026 台北金融科技展（攤位 AP10），與全球金融機構與產業專家交流，聚焦呈現企業級錢包、PayFi、RWA、DID 及機構級資安防護架構。'
+        }
+      },
+      {
+        id: 2,
+        date: '2026-12-21',
+        tag: { en: 'Partnership', zh: '策略合作' },
+        url: {
+          en: 'https://baasinnovation.com/press-release-kgi-bank-expands-virtual-asset-custody-pilot-to-corporate-entities-partnering-with-baas-innovation-adata-tsg-new-retail-and-eub',
+          zh: 'https://baasinnovation.com/press-release-kgi-bank-expands-virtual-asset-custody-pilot-to-corporate-entities-partnering-with-baas-innovation-adata-tsg-new-retail-and-eub'
+        },
+        title: {
+          en: 'KGI Bank Expands Virtual Asset Custody Pilot to Corporate Entities, Partnering with BaaS Innovation, ADATA, TSG New Retail, and EUB',
+          zh: '凱基銀虛擬資產保管擴大至企業法人 攜手博士旺創新、威剛科技、台鋼新零售與東聯互動布局數位資產'
+        },
+        summary: {
+          en: 'KGI Bank becomes Taiwan\'s first domestic bank to expand virtual asset custody from VASPs to corporate entities, partnering with BaaS Innovation, ADATA, TSG New Retail, and EUB to build bank-grade governance and pave the way for cross-border settlement and supply chain finance.',
+          zh: '凱基銀行成為國銀首家將虛擬資產保管業務從 VASP 擴展至企業法人的銀行，攜手博士旺創新、威剛科技、台鋼新零售與東聯互動等 4 家上市櫃企業，未來可望延伸至跨境結算與供應鏈金融。'
+        }
+      },
+      {
+        id: 3,
+        date: '2026-11-20',
+        tag: { en: 'Settlement', zh: '跨境結算' },
+        title: {
+          en: 'StraitsX, ADATA, and BaaS Innovation Sign MOU to Explore Stablecoin Semiconductor Settlement',
+          zh: 'StraitsX與ADATA和BaaS Innovation簽署諒解備忘錄，探討使用穩定幣進行半導體交易結算'
+        },
+        summary: {
+          en: 'Advancing compliant, cross-border B2B treasury settlement rails for the global semiconductor supply chain.',
+          zh: '結合合規穩定幣與企業級基礎設施，推動全球半導體供應鏈的高效跨境結算。'
+        }
+      },
+      {
+        id: 2,
+        date: '2026-11-16',
+        tag: { en: 'Events', zh: '國際展會' },
+        title: {
+          en: 'BaaS Innovation Joins APAC FinTech Leaders at Singapore FinTech Festival 2026 to Showcase Institutional Compliance Infrastructure',
+          zh: '博士旺創新（BaaS Innovation）本週將攜手亞太頂尖金融科技領袖出席2026 新加坡金融科技節（SFF），展示機構級即時合規與數位基礎設施'
+        },
+        summary: {
+          en: 'Demonstrating real-time institutional compliance and enterprise digital asset infrastructure alongside regional peers.',
+          zh: '攜手亞太金融科技領袖，於新加坡金融科技節展示機構級即時合規與企業數位基礎設施。'
+        }
+      },
+      {
+        id: 3,
+        date: '2026-09-09',
+        tag: { en: 'Cybersecurity', zh: '資安聯盟' },
+        title: {
+          en: 'BaaS Innovation Forms Cybersecurity Alliance with TWISA, FTI, CHT Security, and Ketenar Tech',
+          zh: '博士旺創新攜手台灣資訊安全協會、普鴻資訊、中華資安國際和凱特納科技建立安全聯盟'
+        },
+        summary: {
+          en: 'Uniting leading cybersecurity institutions to reinforce hardware-backed key protection and enterprise defense.',
+          zh: '集結產業資安領導夥伴，共同強化企業級金鑰防護、交易控管與可稽核資安防線。'
+        }
+      },
+      {
+        id: 4,
+        date: '2026-08-10',
+        tag: { en: 'Recognition', zh: '獎項肯定' },
+        title: {
+          en: 'BaaS Innovation Named Top 10 Finalist for Inaugural 2026 Asia FinTech Alliance Awards',
+          zh: '博士旺創新入圍首屆2026亞洲金融科技聯盟獎前十強'
+        },
+        summary: {
+          en: 'Recognized across APAC for advancing compliant digital asset governance and enterprise financial architecture.',
+          zh: '憑藉合規數位資產治理與企業金融架構實力，獲選首屆亞洲金融科技聯盟獎前十強。'
+        }
+      },
+      {
+        id: 5,
+        date: '2026-07-31',
+        tag: { en: 'Regulation', zh: '高階研討' },
+        title: {
+          en: 'PwC Taiwan, BaaS Innovation, and Liminal Custody Co-Host Executive Forum on Post-VASP Act Market Opportunities',
+          zh: '資誠聯合會計師事務所、博士旺創新和Liminal Custody 共同舉辦高階主管研討會，共同探討台灣《虛擬資產服務法》通過後湧現的新興市場機會'
+        },
+        summary: {
+          en: 'Equipping corporate leaders with governance, custody, and regulatory clarity following Taiwan’s VASP Act.',
+          zh: '深入剖析《虛擬資產服務法》通過後的合規保管、內部治理與企業轉型新商機。'
+        }
+      },
+      {
+        id: 6,
+        date: '2026-07-27',
+        tag: { en: 'Leadership', zh: '領袖指導' },
+        title: {
+          en: 'James Huang Mentors Listed-Company Executives on Digital Assets and Capital Innovation',
+          zh: '黃啟誠出席頂級高階主管領導項目，指導上市企業領導者進行數位化資產和資本創新'
+        },
+        summary: {
+          en: 'CEO James Huang shares practical frameworks for public-company balance-sheet governance and treasury modernization.',
+          zh: '總經理兼執行長黃啟誠分享上市櫃企業在數位資產治理與資本創新上的實務架構。'
+        }
+      },
+      {
+        id: 7,
+        date: '2026-07-26',
+        tag: { en: 'Policy', zh: '法規里程碑' },
+        title: {
+          en: 'CEO James Huang Hails Taiwan’s Virtual Asset Services Act as a Milestone for Enterprise Infrastructure',
+          zh: '博士旺創新執行長黃啟誠盛讚台灣《虛擬資產服務法》是企業數位基礎設施發展里程碑'
+        },
+        summary: {
+          en: 'Highlighting how clear supervisory standards accelerate institutional custody and cross-border adoption.',
+          zh: '明確的監理架構將加速銀行級保管與企業級跨境金融基礎設施落地。'
+        }
+      },
+      {
+        id: 8,
+        date: '2026-07-15',
+        tag: { en: 'Partnership', zh: '國際合作' },
+        title: {
+          en: 'BaaS Innovation Partners with CRIF to Solve Cross-Border Finance Friction via Compliant Infrastructure',
+          zh: '博士旺創新與全球風險管理領導者CRIF 合作，透過合規的數位資產基礎設施解決跨國金融痛點'
+        },
+        summary: {
+          en: 'Combining global risk intelligence with compliant settlement rails to streamline international corporate finance.',
+          zh: '結合全球風險管理領導者 CRIF 的徵信能量，共同消除跨國企業金融結算痛點。'
+        }
+      },
+      {
+        id: 9,
+        date: '2026-05-20',
+        tag: { en: 'Forum', zh: '產業藍圖' },
+        title: {
+          en: 'BaaS Innovation Convenes Industry Leaders on Cross-Border Finance and Retail Integration',
+          zh: '博士旺創新與產業領袖齊聚高階研討會，共商跨國金融與零售整合未來發展藍圖'
+        },
+        summary: {
+          en: 'Aligning banking, retail, and enterprise technology leaders on scalable cross-border payment architecture.',
+          zh: '匯聚金融、零售與科技領袖，共商跨國金融與商業場域整合的長期發展藍圖。'
+        }
+      },
+      {
+        id: 10,
+        date: '2026-05-07',
+        tag: { en: 'Financials', zh: '營運創高' },
+        title: {
+          en: 'BaaS Innovation Reports Record Q1 2026 Financial Results with $8.5M in Revenue',
+          zh: '博士旺創新股份有限公司公佈2026年第一季財務業績創歷史新高，銷售額達850萬美元'
+        },
+        summary: {
+          en: 'Strong institutional demand for enterprise infrastructure drives record quarterly top-line performance.',
+          zh: '企業級基礎設施需求強勁，推動 2026 年第一季營收創下 850 萬美元歷史新高。'
+        }
+      }
+    ];
+
+    // DOM References
+    const viewport = document.getElementById('sceneViewport');
+    const stageTilt = document.getElementById('stageTilt');
+    const carouselRing = document.getElementById('carouselRing');
+    const indexBar = document.getElementById('indexBar');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const autoOrbitBtn = document.getElementById('autoOrbitBtn');
+    const autoOrbitLabel = document.getElementById('autoOrbitLabel');
+    const orbitStatusDot = document.getElementById('orbitStatusDot');
+    const allNewsLink = document.getElementById('allNewsLink');
+    const allNewsLabel = document.getElementById('allNewsLabel');
+    const hintText = document.getElementById('hintText');
+    const langEnBtn = document.getElementById('langEnBtn');
+    const langZhBtn = document.getElementById('langZhBtn');
+
+    const detailModal = document.getElementById('detailModal');
+    const closeModalBtn = document.getElementById('closeModalBtn');
+    const modalDismissBtn = document.getElementById('modalDismissBtn');
+    const modalIndex = document.getElementById('modalIndex');
+    const modalTag = document.getElementById('modalTag');
+    const modalDate = document.getElementById('modalDate');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalExcerpt = document.getElementById('modalExcerpt');
+    const modalSourceLink = document.getElementById('modalSourceLink');
+    const modalReadBtnLabel = document.getElementById('modalReadBtnLabel');
+
+    // Carousel Geometry & Animation State
+    const COUNT = PRESS_RELEASES.length;
+    const STEP_DEG = 360 / COUNT;
+    let currentLang = 'en';
+    let radius = getRadius();
+    let targetAngle = 0;
+    let currentAngle = 0;
+    let autoOrbit = true;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartAngle = 0;
+    let dragDistance = 0;
+    let isModalOpen = false;
+    let activeIndex = 0;
+
+    // Cursor reactivity state
+    let pointerNormX = 0;
+    let pointerNormY = 0;
+    let tiltX = 0;
+    let tiltY = 0;
+
+    const cardElements = [];
+    const indexButtons = [];
+
+    function getRadius() {
+      const w = window.innerWidth;
+      if (w < 640) return 440;
+      if (w < 1024) return 540;
+      return 640;
+    }
+
+    function padIndex(i) {
+      return String(i + 1).padStart(2, '0');
+    }
+
+    function renderCardContent(card, item, idx) {
+      const ui = UI_STRINGS[currentLang];
+      card.innerHTML = `
+        <div class="prism-depth"></div>
+        <div class="prism-depth-mid"></div>
+        <div class="prism-frame">
+          <div class="prism-face">
+            <div>
+              <div class="flex items-center justify-between gap-2 mb-4">
+                <span class="text-xs font-light tracking-[0.18em] text-[#006eff]">${padIndex(idx)}</span>
+                <span class="chamfer-pill px-2.5 py-0.5 text-[10px] font-normal tracking-[0.1em] uppercase bg-[#c0dcea]/35 border border-[#19adef]/45 text-[#116cb7]">
+                  ${item.tag[currentLang]}
+                </span>
+              </div>
+              <div class="text-[11px] font-extralight tracking-[0.08em] text-[#52606d] mb-2.5">
+                ${item.date}
+              </div>
+              <h3 class="text-[16.5px] sm:text-[17.5px] font-extralight tracking-[-0.01em] text-[#116cb7] leading-snug mb-3 line-clamp-4">
+                ${item.title[currentLang]}
+              </h3>
+              <p class="text-[12px] sm:text-[12.5px] font-light text-[#52606d] leading-relaxed line-clamp-3">
+                ${item.summary[currentLang]}
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-[#c0dcea] mt-3">
+              <span class="text-[10px] font-extralight uppercase tracking-[0.12em] text-[#52606d]">
+                ${ui.sourceLabel}
+              </span>
+              <span class="inline-flex items-center gap-1 text-[11px] font-light tracking-[0.08em] uppercase text-[#006eff]">
+                ${ui.inspect}
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+                  <path d="M5 12h14M13 5l7 7-7 7" />
+                </svg>
+              </span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      const ui = UI_STRINGS[lang];
+      const url = NEWSROOM_URLS[lang];
+
+      document.documentElement.lang = lang === 'zh' ? 'zh-Hant' : 'en';
+      langEnBtn.classList.toggle('is-selected', lang === 'en');
+      langEnBtn.classList.toggle('text-[#116cb7]', lang !== 'en');
+      langEnBtn.setAttribute('aria-pressed', String(lang === 'en'));
+
+      langZhBtn.classList.toggle('is-selected', lang === 'zh');
+      langZhBtn.classList.toggle('text-[#116cb7]', lang !== 'zh');
+      langZhBtn.setAttribute('aria-pressed', String(lang === 'zh'));
+
+      autoOrbitLabel.textContent = ui.autoOrbit;
+      allNewsLabel.textContent = ui.allNews;
+      hintText.textContent = ui.hint;
+      modalReadBtnLabel.textContent = ui.readFull;
+      modalDismissBtn.textContent = ui.close;
+      allNewsLink.href = url;
+
+      cardElements.forEach((card, idx) => {
+        renderCardContent(card, PRESS_RELEASES[idx], idx);
+      });
+
+      if (isModalOpen) {
+        openModal(PRESS_RELEASES[activeIndex], activeIndex);
+      }
+    }
+
+    function initCarousel() {
+      PRESS_RELEASES.forEach((item, idx) => {
+        const card = document.createElement('article');
+        card.className = 'prism-card';
+        card.dataset.index = String(idx);
+        renderCardContent(card, item, idx);
+
+        card.addEventListener('click', () => {
+          if (dragDistance > 8) return;
+          if (idx === activeIndex) {
+            openModal(item, idx);
+          } else {
+            goToIndex(idx);
+          }
+        });
+
+        carouselRing.appendChild(card);
+        cardElements.push(card);
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className =
+          'index-dot chamfer-btn w-8 h-8 text-[11px] font-light tracking-wider cursor-pointer flex items-center justify-center shrink-0';
+        btn.textContent = padIndex(idx);
+        btn.setAttribute('aria-label', `Jump to press release ${idx + 1}`);
+        btn.addEventListener('click', () => goToIndex(idx));
+        indexBar.appendChild(btn);
+        indexButtons.push(btn);
+      });
+
+      layoutCards();
+    }
+
+    function layoutCards() {
+      radius = getRadius();
+      cardElements.forEach((card, idx) => {
+        const angle = idx * STEP_DEG;
+        const helicalY = Math.sin((idx / COUNT) * Math.PI * 2) * 18;
+        card.dataset.baseAngle = String(angle);
+        card.dataset.helicalY = String(helicalY);
+      });
+    }
+
+    function shortestAngleDelta(from, to) {
+      let delta = (to - from) % 360;
+      if (delta > 180) delta -= 360;
+      if (delta < -180) delta += 360;
+      return delta;
+    }
+
+    function goToIndex(idx) {
+      const desired = -idx * STEP_DEG;
+      targetAngle += shortestAngleDelta(targetAngle, desired);
+      setActiveIndex(idx);
+    }
+
+    function stepCarousel(dir) {
+      const next = (activeIndex + dir + COUNT) % COUNT;
+      goToIndex(next);
+    }
+
+    function setActiveIndex(idx) {
+      activeIndex = idx;
+      indexButtons.forEach((b, i) => {
+        b.classList.toggle('is-active', i === idx);
+      });
+      cardElements.forEach((c, i) => {
+        c.classList.toggle('is-active', i === idx);
+      });
+    }
+
+    function openModal(item, idx) {
+      isModalOpen = true;
+      modalIndex.textContent = padIndex(idx);
+      modalTag.textContent = item.tag[currentLang];
+      modalDate.textContent = item.date;
+      modalTitle.textContent = item.title[currentLang];
+      modalExcerpt.textContent = item.summary[currentLang];
+      modalSourceLink.href = (item.url && item.url[currentLang]) ? item.url[currentLang] : NEWSROOM_URLS[currentLang];
+      detailModal.classList.add('is-open');
+    }
+
+    function closeModal() {
+      isModalOpen = false;
+      detailModal.classList.remove('is-open');
+    }
+
+    let lastTime = performance.now();
+    function animate(now) {
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+
+      if (autoOrbit && !isDragging && !isModalOpen) {
+        targetAngle -= dt * 4.2;
+      }
+
+      currentAngle += (targetAngle - currentAngle) * 0.085;
+      const desiredTiltX = -pointerNormY * 7.5;
+      const desiredTiltY = pointerNormX * 10.5;
+      tiltX += (desiredTiltX - tiltX) * 0.08;
+      tiltY += (desiredTiltY - tiltY) * 0.08;
+
+      stageTilt.style.transform = `rotateX(${tiltX.toFixed(2)}deg) rotateY(${tiltY.toFixed(2)}deg)`;
+      carouselRing.style.transform = `translateZ(${-radius * 0.14}px) rotateY(${currentAngle.toFixed(3)}deg)`;
+
+      let closestIdx = 0;
+      let minAbsDiff = Infinity;
+
+      cardElements.forEach((card, idx) => {
+        const baseAngle = Number(card.dataset.baseAngle);
+        const helicalY = Number(card.dataset.helicalY);
+        const worldAngle = (((baseAngle + currentAngle) % 360) + 540) % 360 - 180;
+        const absDiff = Math.abs(worldAngle);
+
+        if (absDiff < minAbsDiff) {
+          minAbsDiff = absDiff;
+          closestIdx = idx;
+        }
+
+        const frontFactor = Math.max(0, Math.cos((worldAngle * Math.PI) / 180));
+        const scale = 0.88 + frontFactor * 0.16;
+        const zPush = radius + frontFactor * 42;
+        const opacity = 0.34 + frontFactor * 0.66;
+
+        card.style.transform = `rotateY(${baseAngle}deg) translateY(${helicalY.toFixed(1)}px) translateZ(${zPush.toFixed(1)}px) scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.zIndex = String(Math.round(frontFactor * 100));
+
+        const glareX = 50 + pointerNormX * 38;
+        const glareY = 38 + pointerNormY * 32;
+        card.style.setProperty('--glare-x', `${glareX.toFixed(1)}%`);
+        card.style.setProperty('--glare-y', `${glareY.toFixed(1)}%`);
+      });
+
+      if (closestIdx !== activeIndex) {
+        setActiveIndex(closestIdx);
+      }
+
+      requestAnimationFrame(animate);
+    }
+
+    // Event Listeners
+    langEnBtn.addEventListener('click', () => setLanguage('en'));
+    langZhBtn.addEventListener('click', () => setLanguage('zh'));
+
+    window.addEventListener('pointermove', (e) => {
+      pointerNormX = (e.clientX / window.innerWidth) * 2 - 1;
+      pointerNormY = (e.clientY / window.innerHeight) * 2 - 1;
+
+      if (isDragging) {
+        const dx = e.clientX - dragStartX;
+        dragDistance = Math.max(dragDistance, Math.abs(dx));
+        targetAngle = dragStartAngle + dx * 0.26;
+      }
+    });
+
+    viewport.addEventListener('pointerdown', (e) => {
+      if (isModalOpen) return;
+      isDragging = true;
+      dragStartX = e.clientX;
+      dragStartAngle = targetAngle;
+      dragDistance = 0;
+    });
+
+    window.addEventListener('pointerup', () => {
+      isDragging = false;
+    });
+
+    let wheelCooldown = 0;
+    viewport.addEventListener(
+      'wheel',
+      (e) => {
+        if (isModalOpen) return;
+        e.preventDefault();
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        const now = performance.now();
+        if (now - wheelCooldown > 60) {
+          targetAngle -= delta * 0.14;
+          wheelCooldown = now;
+        }
+      },
+      { passive: false }
+    );
+
+    prevBtn.addEventListener('click', () => stepCarousel(-1));
+    nextBtn.addEventListener('click', () => stepCarousel(1));
+
+    window.addEventListener('keydown', (e) => {
+      if (isModalOpen) {
+        if (e.key === 'Escape') closeModal();
+        return;
+      }
+      if (e.key === 'ArrowLeft') stepCarousel(-1);
+      if (e.key === 'ArrowRight') stepCarousel(1);
+    });
+
+    autoOrbitBtn.addEventListener('click', () => {
+      autoOrbit = !autoOrbit;
+      autoOrbitBtn.setAttribute('aria-pressed', String(autoOrbit));
+      if (autoOrbit) {
+        orbitStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#006eff]';
+        autoOrbitBtn.classList.add('text-[#116cb7]', 'border-[#c0dcea]');
+        autoOrbitBtn.classList.remove('text-[#52606d]', 'border-[#c6c6c6]');
+      } else {
+        orbitStatusDot.className = 'w-1.5 h-1.5 rounded-full bg-[#c6c6c6]';
+        autoOrbitBtn.classList.remove('text-[#116cb7]', 'border-[#c0dcea]');
+        autoOrbitBtn.classList.add('text-[#52606d]', 'border-[#c6c6c6]');
+      }
+    });
+
+    closeModalBtn.addEventListener('click', closeModal);
+    modalDismissBtn.addEventListener('click', closeModal);
+    detailModal.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeModal();
+    });
+
+    window.addEventListener('resize', layoutCards);
+
+    window.onload = function () {
+      initCarousel();
+      setActiveIndex(0);
+      requestAnimationFrame(animate);
+    };
+  </script>
+</body>
+</html>
